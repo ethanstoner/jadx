@@ -262,12 +262,27 @@ public class ResXmlGen {
 			cw.add(" />");
 		} else {
 			cw.add('>');
-			if (itemTag.equals("string") || (typeName.equals("array") && valueStr.charAt(0) != '@')) {
+			if (isTextResource(typeName)) {
 				cw.add(StringUtils.escapeResStrValue(valueStr));
 			} else {
 				cw.add(StringUtils.escapeResValue(valueStr));
 			}
 			cw.add("</").add(itemTag).add('>');
+		}
+	}
+
+	/**
+	 * Values of these types can contain text, so quotes must be escaped
+	 */
+	private static boolean isTextResource(String typeName) {
+		switch (typeName) {
+			case "string":
+			case "array":
+			case "plurals":
+			case "style":
+				return true;
+			default:
+				return false;
 		}
 	}
 

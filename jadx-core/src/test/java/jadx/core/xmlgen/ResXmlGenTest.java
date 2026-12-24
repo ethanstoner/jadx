@@ -219,4 +219,54 @@ class ResXmlGenTest {
 				+ "    </array>\n"
 				+ "</resources>");
 	}
+
+	@Test
+	void testPluralsEscape() {
+		ResourceStorage resStorage = new ResourceStorage(security);
+		ResourceEntry re = new ResourceEntry(2130903103, "jadx.gui.app", "plurals", "quotes_sample", "");
+		re.setNamedValues(
+				Lists.list(new RawNamedValue(0x01000004, new RawValue(3, 0))));
+		resStorage.add(re);
+
+		BinaryXMLStrings strings = new BinaryXMLStrings();
+		strings.put(0, "%d days' \"trial\"");
+		ValuesParser vp = new ValuesParser(strings, resStorage.getResourcesNames());
+		ResXmlGen resXmlGen = new ResXmlGen(resStorage, vp, manifestAttributes);
+		List<ResContainer> files = resXmlGen.makeResourcesXml(args);
+
+		assertThat(files).hasSize(1);
+		assertThat(files.get(0).getName()).isEqualTo("res/values/plurals.xml");
+		String input = files.get(0).getText().toString();
+		assertThat(input).isEqualTo("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+				+ "<resources>\n"
+				+ "    <plurals name=\"quotes_sample\">\n"
+				+ "        <item quantity=\"other\">%d days\\' \\\"trial\\\"</item>\n"
+				+ "    </plurals>\n"
+				+ "</resources>");
+	}
+
+	@Test
+	void testStyleEscape() {
+		ResourceStorage resStorage = new ResourceStorage(security);
+		ResourceEntry re = new ResourceEntry(2130903103, "jadx.gui.app", "style", "quotes_sample", "");
+		re.setNamedValues(
+				Lists.list(new RawNamedValue(0x0101014f, new RawValue(3, 0))));
+		resStorage.add(re);
+
+		BinaryXMLStrings strings = new BinaryXMLStrings();
+		strings.put(0, "Let's \"go\"");
+		ValuesParser vp = new ValuesParser(strings, resStorage.getResourcesNames());
+		ResXmlGen resXmlGen = new ResXmlGen(resStorage, vp, manifestAttributes);
+		List<ResContainer> files = resXmlGen.makeResourcesXml(args);
+
+		assertThat(files).hasSize(1);
+		assertThat(files.get(0).getName()).isEqualTo("res/values/styles.xml");
+		String input = files.get(0).getText().toString();
+		assertThat(input).isEqualTo("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+				+ "<resources>\n"
+				+ "    <style name=\"quotes_sample\" parent=\"\">\n"
+				+ "        <item name=\"android:text\">Let\\'s \\\"go\\\"</item>\n"
+				+ "    </style>\n"
+				+ "</resources>");
+	}
 }

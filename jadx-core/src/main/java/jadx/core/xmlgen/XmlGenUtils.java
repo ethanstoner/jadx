@@ -3,6 +3,7 @@ package jadx.core.xmlgen;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.HashSet;
 import java.util.Locale;
@@ -100,11 +101,16 @@ public class XmlGenUtils {
 		NumberFormat f = NumberFormat.getInstance(Locale.ROOT);
 		f.setMaximumFractionDigits(4);
 		f.setMinimumIntegerDigits(1);
+		f.setGroupingUsed(false);
 		return f.format(value);
 	}
 
 	public static String floatToString(float value) {
-		return doubleToString(value);
+		if (Float.isNaN(value) || Float.isInfinite(value)) {
+			return Float.toString(value);
+		}
+		// use the shortest decimal which is parsed back to the same float
+		return new BigDecimal(Float.toString(value)).stripTrailingZeros().toPlainString();
 	}
 
 	public static String getAttrTypeAsString(int type) {
